@@ -23,8 +23,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Interactive 2D City Road Network Map rendered with Java2D.
- * Users can click any road segment to toggle a roadblock and trigger live rerouting.
+ * Interactive dark-mode 2D City Road Network Map with glowing route highlights.
  */
 public class MapCanvas extends JPanel {
 
@@ -35,7 +34,7 @@ public class MapCanvas extends JPanel {
 
     public MapCanvas(CityGraph graph) {
         this.graph = graph;
-        setBackground(new Color(248, 250, 252));
+        setBackground(Theme.BG_TOP);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         addMouseListener(new MouseAdapter() {
@@ -105,8 +104,8 @@ public class MapCanvas extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        // Subtle grid background
-        g2.setColor(new Color(236, 241, 248));
+        // Subtle dark grid
+        g2.setColor(new Color(28, 32, 42));
         for (int x = 0; x < getWidth(); x += 40) g2.drawLine(x, 0, x, getHeight());
         for (int y = 0; y < getHeight(); y += 40) g2.drawLine(0, y, getWidth(), y);
 
@@ -117,17 +116,24 @@ public class MapCanvas extends JPanel {
             boolean inPath = isEdgeInHighlightedPath(edge);
 
             if (edge.isBlocked()) {
-                g2.setColor(Theme.DANGER);
+                g2.setColor(Theme.WARNING);
                 g2.setStroke(new BasicStroke(3f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL,
                         0, new float[]{8, 6}, 0));
+                g2.drawLine(a.x, a.y, b.x, b.y);
             } else if (inPath) {
+                // Soft highlight-red glow halo behind active route
+                g2.setColor(new Color(239, 68, 68, 55));
+                g2.setStroke(new BasicStroke(12f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.drawLine(a.x, a.y, b.x, b.y);
+
                 g2.setColor(Theme.PRIMARY);
-                g2.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.setStroke(new BasicStroke(4.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.drawLine(a.x, a.y, b.x, b.y);
             } else {
-                g2.setColor(new Color(148, 163, 184));
+                g2.setColor(new Color(58, 65, 82));
                 g2.setStroke(new BasicStroke(2.2f));
+                g2.drawLine(a.x, a.y, b.x, b.y);
             }
-            g2.drawLine(a.x, a.y, b.x, b.y);
 
             // Edge weight pill
             int mx = (a.x + b.x) / 2;
@@ -135,17 +141,18 @@ public class MapCanvas extends JPanel {
             String label = edge.isBlocked() ? "BLOCKED" : String.format("%.1f km", edge.getDistanceKm());
             g2.setFont(new Font("Segoe UI", Font.BOLD, 10));
             FontMetrics fm = g2.getFontMetrics();
-            int lw = fm.stringWidth(label) + 10;
-            int lh = 16;
+            int lw = fm.stringWidth(label) + 12;
+            int lh = 18;
 
-            g2.setColor(edge.isBlocked() ? new Color(254, 226, 226) : Color.WHITE);
-            g2.fillRoundRect(mx - lw / 2, my - lh / 2, lw, lh, 8, 8);
-            g2.setColor(edge.isBlocked() ? Theme.DANGER : (inPath ? Theme.PRIMARY : Theme.TEXT_MUTED));
-            g2.drawRoundRect(mx - lw / 2, my - lh / 2, lw, lh, 8, 8);
+            g2.setColor(edge.isBlocked() ? Theme.WARNING_SOFT : Theme.BG_CARD);
+            g2.fillRoundRect(mx - lw / 2, my - lh / 2, lw, lh, 9, 9);
+            g2.setColor(edge.isBlocked() ? Theme.WARNING : (inPath ? Theme.PRIMARY : Theme.BORDER_DARK));
+            g2.drawRoundRect(mx - lw / 2, my - lh / 2, lw, lh, 9, 9);
+            g2.setColor(edge.isBlocked() ? Theme.WARNING : (inPath ? Theme.TEXT_LIGHT : Theme.TEXT_MUTED));
             g2.drawString(label, mx - fm.stringWidth(label) / 2, my + 4);
         }
 
-        // Draw nodes
+        // Draw nodes with subtle glow
         for (CityNode node : graph.getAllNodes()) {
             Point p = toScreen(node);
             boolean isHub = "HUB".equals(node.getId());
@@ -153,31 +160,31 @@ public class MapCanvas extends JPanel {
             boolean isInPath = highlightedPath.contains(node.getId());
 
             int r = isHub ? 20 : 16;
-            Color fill = isHub ? Theme.ACCENT_INDIGO : (isStop ? Theme.SUCCESS : (isInPath ? Theme.PRIMARY : Color.WHITE));
-            Color border = isHub ? Theme.ACCENT_INDIGO : (isStop ? Theme.SUCCESS : Theme.PRIMARY);
+            Color fill = isHub ? Theme.ACCENT_CYAN : (isStop ? Theme.SUCCESS : (isInPath ? Theme.PRIMARY : Theme.BG_SUBTLE));
+            Color border = isHub ? Theme.ACCENT_CYAN : (isStop ? Theme.SUCCESS : (isInPath ? Theme.PRIMARY : Theme.BORDER_DARK));
 
-            g2.setColor(new Color(0, 0, 0, 25));
-            g2.fillOval(p.x - r + 2, p.y - r + 3, r * 2, r * 2);
+            if (isHub || isStop || isInPath) {
+                g2.setColor(new Color(fill.getRed(), fill.getGreen(), fill.getBlue(), 55));
+                g2.fillOval(p.x - r - 6, p.y - r - 6, (r + 6) * 2, (r + 6) * 2);
+            }
 
             g2.setColor(fill);
             g2.fillOval(p.x - r, p.y - r, r * 2, r * 2);
-            g2.setStroke(new BasicStroke(2.5f));
+            g2.setStroke(new BasicStroke(2.2f));
             g2.setColor(border);
             g2.drawOval(p.x - r, p.y - r, r * 2, r * 2);
 
             g2.setFont(new Font("Segoe UI", Font.BOLD, 11));
-            g2.setColor((isHub || isStop || isInPath) ? Color.WHITE : Theme.TEXT_DARK);
+            g2.setColor((isHub || isStop || isInPath) ? Color.WHITE : Theme.TEXT_LIGHT);
             FontMetrics fm = g2.getFontMetrics();
             g2.drawString(node.getId(), p.x - fm.stringWidth(node.getId()) / 2, p.y + 4);
 
-            // City zone name below node
             g2.setFont(new Font("Segoe UI", Font.BOLD, 11));
-            g2.setColor(Theme.TEXT_DARK);
+            g2.setColor(Theme.TEXT_MUTED);
             fm = g2.getFontMetrics();
             g2.drawString(node.getName(), p.x - fm.stringWidth(node.getName()) / 2, p.y + r + 15);
         }
 
-        // Map hint
         g2.setFont(Theme.FONT_SMALL);
         g2.setColor(Theme.TEXT_MUTED);
         g2.drawString("Tip: Click any road segment to block / unblock it and test live detour rerouting.", 14, getHeight() - 10);

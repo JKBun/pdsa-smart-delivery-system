@@ -32,7 +32,7 @@ import java.awt.RenderingHints;
 import java.util.List;
 
 /**
- * Tab 1: Manifest-first layout with inline stat pills, Search/Sort,
+ * Tab 1: Dark-mode manifest-first layout with inline stat pills, Search/Sort,
  * Priority Dispatch, Stack Undo, and right-hand New Parcel panel.
  */
 public class DispatchPanel extends JPanel {
@@ -69,8 +69,8 @@ public class DispatchPanel extends JPanel {
         this.onLogUpdated = onLogUpdated;
 
         setLayout(new BorderLayout(16, 14));
-        setBackground(Theme.BG_APP);
-        Theme.setPadding(this, 18, 20, 18, 20);
+        setOpaque(false);
+        Theme.setPadding(this, 18, 20, 10, 20);
 
         // Top Bar: Page Title + Inline Stat Pills
         JPanel topHeader = new JPanel(new BorderLayout());
@@ -80,7 +80,7 @@ public class DispatchPanel extends JPanel {
         titleStack.setOpaque(false);
         JLabel pageTitle = new JLabel("Dispatch & Parcel Queue");
         pageTitle.setFont(Theme.FONT_TITLE);
-        pageTitle.setForeground(Theme.TEXT_DARK);
+        pageTitle.setForeground(Theme.TEXT_LIGHT);
         JLabel pageSub = new JLabel("Manage intake, express priority scheduling, search, sort & rollback");
         pageSub.setFont(Theme.FONT_SMALL);
         pageSub.setForeground(Theme.TEXT_MUTED);
@@ -90,8 +90,8 @@ public class DispatchPanel extends JPanel {
 
         JPanel statsStrip = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         statsStrip.setOpaque(false);
-        statsStrip.add(wrapStatPill(pillQueued, Theme.PRIMARY_SOFT, Theme.PRIMARY_DARK, "Queue"));
-        statsStrip.add(wrapStatPill(pillNext, Theme.ACCENT_INDIGO_SOFT, Theme.ACCENT_INDIGO, "Min-Heap"));
+        statsStrip.add(wrapStatPill(pillQueued, Theme.PRIMARY_SOFT, Theme.PRIMARY, "Queue"));
+        statsStrip.add(wrapStatPill(pillNext, Theme.ACCENT_CYAN_SOFT, Theme.ACCENT_CYAN, "Min-Heap"));
         statsStrip.add(wrapStatPill(pillUndo, Theme.WARNING_SOFT, Theme.WARNING, "Stack"));
         statsStrip.add(wrapStatPill(pillTotal, Theme.SUCCESS_SOFT, Theme.SUCCESS, "HashMap"));
         topHeader.add(statsStrip, BorderLayout.EAST);
@@ -102,7 +102,7 @@ public class DispatchPanel extends JPanel {
         JPanel manifestCard = Theme.createCard();
         manifestCard.setLayout(new BorderLayout(0, 12));
 
-        JPanel toolsRow = new JPanel(new BorderLayout(8, 8));
+        JPanel toolsRow = new JPanel(new BorderLayout(8, 10));
         toolsRow.setOpaque(false);
 
         JPanel searchSortBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
@@ -111,14 +111,16 @@ public class DispatchPanel extends JPanel {
         Theme.styleCombo(sortAlgoCombo);
         Theme.styleCombo(sortCriteriaCombo);
 
-        searchSortBar.add(new JLabel("ID:"));
+        JLabel idSearchLbl = new JLabel("ID:");
+        idSearchLbl.setForeground(Theme.TEXT_MUTED);
+        searchSortBar.add(idSearchLbl);
         searchSortBar.add(searchField);
 
-        JButton hashBtn = Theme.createButton("Hash O(1)", Theme.ACCENT_INDIGO);
+        JButton hashBtn = Theme.createButton("Hash O(1)", Theme.SLATE);
         hashBtn.addActionListener(e -> handleHashSearch());
         searchSortBar.add(hashBtn);
 
-        JButton binBtn = Theme.createButton("Binary O(log n)", Theme.PRIMARY);
+        JButton binBtn = Theme.createButton("Binary O(log n)", Theme.SLATE);
         binBtn.addActionListener(e -> handleBinarySearch());
         searchSortBar.add(binBtn);
 
@@ -126,7 +128,7 @@ public class DispatchPanel extends JPanel {
         searchSortBar.add(sortAlgoCombo);
         searchSortBar.add(sortCriteriaCombo);
 
-        JButton sortBtn = Theme.createButton("Sort", Theme.BG_SIDEBAR);
+        JButton sortBtn = Theme.createButton("Sort", Theme.PRIMARY, true);
         sortBtn.addActionListener(e -> handleSort());
         searchSortBar.add(sortBtn);
 
@@ -139,11 +141,11 @@ public class DispatchPanel extends JPanel {
         // Dispatch & Undo Action Bar
         JPanel actionBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         actionBar.setOpaque(false);
-        JButton dispatchBtn = Theme.createButton("Dispatch Next (Min-Heap)", Theme.PRIMARY);
+        JButton dispatchBtn = Theme.createButton("Dispatch Next (Min-Heap)", Theme.PRIMARY, true);
         dispatchBtn.addActionListener(e -> handleDispatchNext());
-        JButton undoBtn = Theme.createButton("Undo Last (Stack Pop)", Theme.ACCENT_CORAL);
+        JButton undoBtn = Theme.createButton("Undo Last (Stack Pop)", Theme.SLATE);
         undoBtn.addActionListener(e -> handleUndo());
-        JButton cancelBtn = Theme.createButton("Cancel Selected", Theme.DANGER);
+        JButton cancelBtn = Theme.createButton("Cancel Selected", Theme.PRIMARY_DARK);
         cancelBtn.addActionListener(e -> handleCancelSelected());
 
         actionBar.add(dispatchBtn);
@@ -165,11 +167,11 @@ public class DispatchPanel extends JPanel {
         table.getColumnModel().getColumn(7).setCellRenderer(new PillBadgeRenderer());
         manifestCard.add(Theme.wrapTable(table), BorderLayout.CENTER);
 
-        RoundedPanel bannerWrap = new RoundedPanel(12, Theme.PRIMARY_SOFT, null);
+        RoundedPanel bannerWrap = new RoundedPanel(12, Theme.PRIMARY_SOFT, new Color(127, 29, 29));
         bannerWrap.setLayout(new BorderLayout());
         Theme.setPadding(bannerWrap, 9, 14, 9, 14);
         metricsBanner.setFont(Theme.FONT_BOLD);
-        metricsBanner.setForeground(Theme.PRIMARY_DARK);
+        metricsBanner.setForeground(new Color(254, 202, 202));
         bannerWrap.add(metricsBanner, BorderLayout.CENTER);
         manifestCard.add(bannerWrap, BorderLayout.SOUTH);
 
@@ -182,7 +184,7 @@ public class DispatchPanel extends JPanel {
 
         formCard.add(leftAlign(Theme.createSectionLabel("New Parcel Intake")));
         formCard.add(Box.createVerticalStrut(4));
-        formCard.add(leftAlign(Theme.createTagLabel("Queue (FIFO) + Min-Heap + HashMap", Theme.PRIMARY_SOFT, Theme.PRIMARY_DARK)));
+        formCard.add(leftAlign(Theme.createTagLabel("Queue + Min-Heap + HashMap", Theme.PRIMARY_SOFT, Theme.DANGER)));
         formCard.add(Box.createVerticalStrut(14));
 
         for (CityNode n : manager.getCityGraph().getAllNodes()) {
@@ -201,7 +203,7 @@ public class DispatchPanel extends JPanel {
         formCard.add(labeledField("Deadline (mins)", deadlineField));
 
         formCard.add(Box.createVerticalStrut(10));
-        JButton addBtn = Theme.createButton("+ Add Parcel to Queue", Theme.PRIMARY);
+        JButton addBtn = Theme.createButton("+ Add Parcel to Queue", Theme.PRIMARY, true);
         addBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
         addBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         addBtn.addActionListener(e -> handleAddParcel());
@@ -236,10 +238,7 @@ public class DispatchPanel extends JPanel {
         p.setOpaque(false);
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
         p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
-        JLabel l = new JLabel(label);
-        l.setFont(Theme.FONT_SMALL);
-        l.setForeground(Theme.TEXT_MUTED);
-        p.add(l, BorderLayout.NORTH);
+        p.add(Theme.createFieldLabel(label), BorderLayout.NORTH);
         p.add(field, BorderLayout.CENTER);
         return p;
     }
@@ -371,18 +370,18 @@ public class DispatchPanel extends JPanel {
                                                        boolean hasFocus, int row, int column) {
             String txt = String.valueOf(value);
             Color bg = Theme.BG_SUBTLE;
-            Color fg = Theme.TEXT_DARK;
+            Color fg = Theme.TEXT_LIGHT;
             switch (txt) {
                 case "Express", "Cancelled" -> { bg = Theme.DANGER_SOFT; fg = Theme.DANGER; }
                 case "Perishable" -> { bg = Theme.WARNING_SOFT; fg = Theme.WARNING; }
                 case "Dispatched", "Delivered" -> { bg = Theme.SUCCESS_SOFT; fg = Theme.SUCCESS; }
-                case "Queued" -> { bg = Theme.PRIMARY_SOFT; fg = Theme.PRIMARY_DARK; }
-                case "Standard" -> { bg = Theme.ACCENT_INDIGO_SOFT; fg = Theme.ACCENT_INDIGO; }
+                case "Queued" -> { bg = Theme.ACCENT_CYAN_SOFT; fg = Theme.ACCENT_CYAN; }
+                case "Standard" -> { bg = Theme.BG_SUBTLE; fg = Theme.TEXT_MUTED; }
             }
 
             final Color pillBg = bg;
             final Color pillFg = fg;
-            final Color rowBg = isSelected ? Theme.PRIMARY_SOFT : (row % 2 == 0 ? Color.WHITE : Theme.BG_SUBTLE);
+            final Color rowBg = isSelected ? Theme.PRIMARY_SOFT : (row % 2 == 0 ? Theme.BG_CARD : Theme.BG_SUBTLE);
 
             JPanel cell = new JPanel(new java.awt.GridBagLayout());
             cell.setBackground(rowBg);

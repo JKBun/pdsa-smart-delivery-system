@@ -20,7 +20,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -28,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tab 2: Interactive City Road Network Map, Dijkstra's Shortest Path,
+ * Tab 2: Dark-mode Interactive City Road Network Map, Dijkstra's Shortest Path,
  * BFS Minimum-Hop Path, and Greedy Multi-Stop Route Optimizer with live Detour Rerouting.
  */
 public class RouteMapPanel extends JPanel {
@@ -55,8 +54,8 @@ public class RouteMapPanel extends JPanel {
         this.mapCanvas = new MapCanvas(manager.getCityGraph());
 
         setLayout(new BorderLayout(16, 14));
-        setBackground(Theme.BG_APP);
-        Theme.setPadding(this, 18, 20, 18, 20);
+        setOpaque(false);
+        Theme.setPadding(this, 18, 20, 10, 20);
 
         // Top Page Header + Legend Pills
         JPanel topHeader = new JPanel(new BorderLayout());
@@ -65,7 +64,7 @@ public class RouteMapPanel extends JPanel {
         titleStack.setOpaque(false);
         JLabel pageTitle = new JLabel("Route Map & Detour Optimizer");
         pageTitle.setFont(Theme.FONT_TITLE);
-        pageTitle.setForeground(Theme.TEXT_DARK);
+        pageTitle.setForeground(Theme.TEXT_LIGHT);
         JLabel pageSub = new JLabel("Click any road segment on the map to block / unblock it and test live rerouting");
         pageSub.setFont(Theme.FONT_SMALL);
         pageSub.setForeground(Theme.TEXT_MUTED);
@@ -75,17 +74,17 @@ public class RouteMapPanel extends JPanel {
 
         JPanel legend = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         legend.setOpaque(false);
-        legend.add(Theme.createTagLabel("● Hub", Theme.ACCENT_INDIGO_SOFT, Theme.ACCENT_INDIGO));
+        legend.add(Theme.createTagLabel("● Hub", Theme.ACCENT_CYAN_SOFT, Theme.ACCENT_CYAN));
         legend.add(Theme.createTagLabel("● Stop", Theme.SUCCESS_SOFT, Theme.SUCCESS));
-        legend.add(Theme.createTagLabel("● Route", Theme.PRIMARY_SOFT, Theme.PRIMARY_DARK));
-        legend.add(Theme.createTagLabel("● Blocked", Theme.DANGER_SOFT, Theme.DANGER));
+        legend.add(Theme.createTagLabel("● Route", Theme.PRIMARY_SOFT, Theme.PRIMARY));
+        legend.add(Theme.createTagLabel("● Blocked", Theme.WARNING_SOFT, Theme.WARNING));
         topHeader.add(legend, BorderLayout.EAST);
         add(topHeader, BorderLayout.NORTH);
 
         // Map Card
         JPanel mapCard = Theme.createCard();
         mapCard.setLayout(new BorderLayout());
-        mapCanvas.setBorder(BorderFactory.createLineBorder(Theme.BORDER_LIGHT, 1, true));
+        mapCanvas.setBorder(BorderFactory.createLineBorder(Theme.BORDER_DARK, 1, true));
         mapCard.add(mapCanvas, BorderLayout.CENTER);
         add(mapCard, BorderLayout.CENTER);
 
@@ -113,20 +112,20 @@ public class RouteMapPanel extends JPanel {
 
         sideCard.add(leftAlign(Theme.createSectionLabel("Single-Destination Route")));
         sideCard.add(Box.createVerticalStrut(4));
-        sideCard.add(leftAlign(Theme.createTagLabel("Weighted Graph + Dijkstra / BFS", Theme.PRIMARY_SOFT, Theme.PRIMARY_DARK)));
+        sideCard.add(leftAlign(Theme.createTagLabel("Weighted Graph + Dijkstra / BFS", Theme.PRIMARY_SOFT, Theme.DANGER)));
         sideCard.add(Box.createVerticalStrut(8));
 
-        sideCard.add(leftAlign(new JLabel("Start Node:")));
+        sideCard.add(leftAlign(Theme.createFieldLabel("Start Node:")));
         sideCard.add(startCombo);
         sideCard.add(Box.createVerticalStrut(6));
-        sideCard.add(leftAlign(new JLabel("Destination Node:")));
+        sideCard.add(leftAlign(Theme.createFieldLabel("Destination Node:")));
         sideCard.add(endCombo);
         sideCard.add(Box.createVerticalStrut(6));
-        sideCard.add(leftAlign(new JLabel("Algorithm:")));
+        sideCard.add(leftAlign(Theme.createFieldLabel("Algorithm:")));
         sideCard.add(algoCombo);
         sideCard.add(Box.createVerticalStrut(8));
 
-        JButton findBtn = Theme.createButton("Find Shortest Route", Theme.PRIMARY);
+        JButton findBtn = Theme.createButton("Find Shortest Route", Theme.PRIMARY, true);
         findBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
         findBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         findBtn.addActionListener(e -> runSingleRoute());
@@ -135,33 +134,37 @@ public class RouteMapPanel extends JPanel {
         sideCard.add(Box.createVerticalStrut(14));
         sideCard.add(leftAlign(Theme.createSectionLabel("Multi-Stop Optimizer")));
         sideCard.add(Box.createVerticalStrut(4));
-        sideCard.add(leftAlign(Theme.createTagLabel("Greedy Nearest-Neighbor + Dijkstra", Theme.ACCENT_INDIGO_SOFT, Theme.ACCENT_INDIGO)));
+        sideCard.add(leftAlign(Theme.createTagLabel("Greedy Nearest-Neighbor + Dijkstra", Theme.ACCENT_CYAN_SOFT, Theme.ACCENT_CYAN)));
         sideCard.add(Box.createVerticalStrut(6));
 
         stopList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         stopList.setFont(Theme.FONT_SMALL);
+        stopList.setBackground(Theme.BG_SUBTLE);
+        stopList.setForeground(Theme.TEXT_LIGHT);
+        stopList.setSelectionBackground(Theme.PRIMARY_SOFT);
+        stopList.setSelectionForeground(Theme.TEXT_LIGHT);
         JScrollPane stopScroll = new JScrollPane(stopList);
         stopScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
-        stopScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER_LIGHT, 1, true));
+        stopScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER_DARK, 1, true));
         stopScroll.setPreferredSize(new Dimension(305, 110));
         sideCard.add(stopScroll);
         sideCard.add(Box.createVerticalStrut(8));
 
-        JButton loadQueuedBtn = Theme.createButton("Select Queued Parcel Zones", Theme.ACCENT_INDIGO);
+        JButton loadQueuedBtn = Theme.createButton("Select Queued Parcel Zones", Theme.SLATE);
         loadQueuedBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
         loadQueuedBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
         loadQueuedBtn.addActionListener(e -> selectQueuedZones());
         sideCard.add(loadQueuedBtn);
         sideCard.add(Box.createVerticalStrut(6));
 
-        JButton multiBtn = Theme.createButton("Optimize Multi-Stop Route", Theme.SUCCESS);
+        JButton multiBtn = Theme.createButton("Optimize Multi-Stop Route", Theme.PRIMARY, true);
         multiBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
         multiBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         multiBtn.addActionListener(e -> runMultiStopRoute());
         sideCard.add(multiBtn);
         sideCard.add(Box.createVerticalStrut(6));
 
-        JButton clearBlocksBtn = Theme.createButton("Clear All Roadblocks", Theme.ACCENT_CORAL);
+        JButton clearBlocksBtn = Theme.createButton("Clear All Roadblocks", Theme.SLATE);
         clearBlocksBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
         clearBlocksBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
         clearBlocksBtn.addActionListener(e -> {
@@ -172,7 +175,7 @@ public class RouteMapPanel extends JPanel {
         sideCard.add(clearBlocksBtn);
 
         sideCard.add(Box.createVerticalStrut(12));
-        RoundedPanel outWrap = new RoundedPanel(12, Theme.BG_SUBTLE, Theme.BORDER_LIGHT);
+        RoundedPanel outWrap = new RoundedPanel(12, Theme.BG_SUBTLE, Theme.BORDER_DARK);
         outWrap.setLayout(new BorderLayout(0, 4));
         outWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
         Theme.setPadding(outWrap, 10, 12, 10, 12);
@@ -181,6 +184,7 @@ public class RouteMapPanel extends JPanel {
         routeOutput.setLineWrap(true);
         routeOutput.setWrapStyleWord(true);
         routeOutput.setOpaque(false);
+        routeOutput.setForeground(Theme.TEXT_LIGHT);
         routeOutput.setFont(Theme.FONT_SMALL);
         outWrap.add(routeOutput, BorderLayout.CENTER);
         sideCard.add(outWrap);

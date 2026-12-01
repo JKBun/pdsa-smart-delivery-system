@@ -15,7 +15,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 
 /**
- * Tab 3: Feature -> Data Structure -> Algorithm -> Complexity mapping,
+ * Tab 3: Dark-mode Feature -> Data Structure -> Algorithm -> Complexity mapping,
  * Delivery/Cancellation History (CustomLinkedList), and Live Execution Log.
  */
 public class AnalyticsPanel extends JPanel {
@@ -27,8 +27,8 @@ public class AnalyticsPanel extends JPanel {
     public AnalyticsPanel(DeliveryManager manager) {
         this.manager = manager;
         setLayout(new BorderLayout(16, 14));
-        setBackground(Theme.BG_APP);
-        Theme.setPadding(this, 18, 20, 18, 20);
+        setOpaque(false);
+        Theme.setPadding(this, 18, 20, 10, 20);
 
         // Top Page Header
         JPanel topHeader = new JPanel(new BorderLayout());
@@ -37,7 +37,7 @@ public class AnalyticsPanel extends JPanel {
         titleStack.setOpaque(false);
         JLabel pageTitle = new JLabel("Features, History & Complexity");
         pageTitle.setFont(Theme.FONT_TITLE);
-        pageTitle.setForeground(Theme.TEXT_DARK);
+        pageTitle.setForeground(Theme.TEXT_LIGHT);
         JLabel pageSub = new JLabel("Live Big-O analysis, Linked List history, and Feature-to-Algorithm mapping");
         pageSub.setFont(Theme.FONT_SMALL);
         pageSub.setForeground(Theme.TEXT_MUTED);
@@ -47,8 +47,8 @@ public class AnalyticsPanel extends JPanel {
 
         JPanel badgeRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         badgeRow.setOpaque(false);
-        badgeRow.add(Theme.createTagLabel("6 Data Structures", Theme.PRIMARY_SOFT, Theme.PRIMARY_DARK));
-        badgeRow.add(Theme.createTagLabel("7+ Algorithms", Theme.ACCENT_INDIGO_SOFT, Theme.ACCENT_INDIGO));
+        badgeRow.add(Theme.createTagLabel("6 Data Structures", Theme.PRIMARY_SOFT, Theme.DANGER));
+        badgeRow.add(Theme.createTagLabel("7+ Algorithms", Theme.ACCENT_CYAN_SOFT, Theme.ACCENT_CYAN));
         topHeader.add(badgeRow, BorderLayout.EAST);
 
         // Center Content Stack
@@ -84,7 +84,7 @@ public class AnalyticsPanel extends JPanel {
         JTable refTable = new JTable(refModel);
         Theme.styleTable(refTable);
         JScrollPane refScroll = Theme.wrapTable(refTable);
-        refScroll.setPreferredSize(new Dimension(0, 310));
+        refScroll.setPreferredSize(new Dimension(0, 300));
         refCard.add(refScroll, BorderLayout.CENTER);
         body.add(refCard, BorderLayout.NORTH);
 
@@ -109,7 +109,7 @@ public class AnalyticsPanel extends JPanel {
         JPanel logHeader = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         logHeader.setOpaque(false);
         logHeader.add(Theme.createSectionLabel("Live Algorithm Execution Log"));
-        logHeader.add(Theme.createTagLabel("Real-Time Steps & µs", Theme.PRIMARY_SOFT, Theme.PRIMARY_DARK));
+        logHeader.add(Theme.createTagLabel("Real-Time Steps & µs", Theme.PRIMARY_SOFT, Theme.DANGER));
         logCard.add(logHeader, BorderLayout.NORTH);
 
         logModel = new DefaultTableModel(new String[]{"Algorithm", "Time Complexity", "Steps", "Duration", "Summary"}, 0) {
