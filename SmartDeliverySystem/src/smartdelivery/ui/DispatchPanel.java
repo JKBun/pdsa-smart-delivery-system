@@ -5,7 +5,6 @@ import smartdelivery.algo.DeliveryAlgorithms.SortResult;
 import smartdelivery.ds.CityGraph.CityNode;
 import smartdelivery.model.Parcel;
 import smartdelivery.model.Parcel.Priority;
-import smartdelivery.model.Parcel.Status;
 import smartdelivery.service.DeliveryManager;
 import smartdelivery.service.DeliveryManager.DispatchAction;
 
@@ -17,7 +16,6 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -52,7 +50,7 @@ public class DispatchPanel extends JPanel {
     private final JComboBox<Priority> priorityCombo = new JComboBox<>(Priority.values());
     private final JTextField deadlineField = new JTextField("45");
 
-    private final JTextField searchField = new JTextField(12);
+    private final JTextField searchField = new JTextField(11);
     private final JComboBox<String> sortAlgoCombo = new JComboBox<>(new String[]{"Merge Sort", "Quick Sort"});
     private final JComboBox<String> sortCriteriaCombo = new JComboBox<>(new String[]{
             "Priority & Deadline", "Distance (km)", "Weight (kg)", "Tracking ID"
@@ -61,7 +59,6 @@ public class DispatchPanel extends JPanel {
 
     private final DefaultTableModel tableModel;
     private final JTable table;
-    private List<Parcel> displayedParcels;
 
     public DispatchPanel(DeliveryManager manager, Runnable onDataChanged, Runnable onLogUpdated) {
         this.manager = manager;
@@ -70,23 +67,25 @@ public class DispatchPanel extends JPanel {
 
         setLayout(new BorderLayout(14, 14));
         setBackground(Theme.BG_APP);
-        Theme.setPadding(this, 14, 14, 14, 14);
+        Theme.setPadding(this, 16, 16, 16, 16);
 
-        // Top KPI Row
-        JPanel kpiRow = new JPanel(new GridLayout(1, 4, 12, 0));
+        // Top KPI Row with Data Structure subtitles
+        JPanel kpiRow = new JPanel(new GridLayout(1, 4, 14, 0));
         kpiRow.setOpaque(false);
-        kpiRow.add(buildKpiCard("Queued Parcels", kpiQueuedVal, Theme.PRIMARY));
-        kpiRow.add(buildKpiCard("Next Priority Dispatch", kpiNextVal, Theme.PURPLE));
-        kpiRow.add(buildKpiCard("Undo Stack Depth", kpiUndoVal, Theme.WARNING));
-        kpiRow.add(buildKpiCard("Total Registered", kpiTotalVal, Theme.SUCCESS));
+        kpiRow.add(buildKpiCard("Queued Parcels", "CustomQueue (FIFO)", kpiQueuedVal, Theme.PRIMARY));
+        kpiRow.add(buildKpiCard("Next Priority Dispatch", "MinHeapPriorityQueue", kpiNextVal, Theme.PURPLE));
+        kpiRow.add(buildKpiCard("Undo Stack Depth", "CustomStack (LIFO)", kpiUndoVal, Theme.WARNING));
+        kpiRow.add(buildKpiCard("Total Registered", "CustomHashMap O(1)", kpiTotalVal, Theme.SUCCESS));
         add(kpiRow, BorderLayout.NORTH);
 
-        // Left Form + Dispatch Actions
+        // Left Form + Dispatch Actions (wider so button labels never truncate)
         JPanel leftPanel = Theme.createCard();
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
-        leftPanel.setPreferredSize(new Dimension(300, 0));
+        leftPanel.setPreferredSize(new Dimension(330, 0));
 
-        leftPanel.add(Theme.createSectionLabel("Register New Parcel"));
+        leftPanel.add(leftAlign(Theme.createSectionLabel("Register New Parcel")));
+        leftPanel.add(Box.createVerticalStrut(4));
+        leftPanel.add(leftAlign(Theme.createTagLabel("Uses: FIFO Queue + Min-Heap + HashMap")));
         leftPanel.add(Box.createVerticalStrut(10));
 
         for (CityNode n : manager.getCityGraph().getAllNodes()) {
@@ -96,6 +95,13 @@ public class DispatchPanel extends JPanel {
         }
         idField.setText("PKG-109");
 
+        Theme.styleField(idField);
+        Theme.styleField(recipientField);
+        Theme.styleCombo(zoneCombo);
+        Theme.styleField(weightField);
+        Theme.styleCombo(priorityCombo);
+        Theme.styleField(deadlineField);
+
         leftPanel.add(labeledField("Tracking ID", idField));
         leftPanel.add(labeledField("Recipient Name", recipientField));
         leftPanel.add(labeledField("Destination Zone", zoneCombo));
@@ -103,30 +109,36 @@ public class DispatchPanel extends JPanel {
         leftPanel.add(labeledField("Priority Tier", priorityCombo));
         leftPanel.add(labeledField("Deadline (mins)", deadlineField));
 
-        JButton addBtn = Theme.createButton("+ Add to Intake & Priority Heap", Theme.PRIMARY);
-        addBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        JButton addBtn = Theme.createButton("+ Add Parcel to Queue", Theme.PRIMARY);
+        addBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        addBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         addBtn.addActionListener(e -> handleAddParcel());
         leftPanel.add(Box.createVerticalStrut(6));
         leftPanel.add(addBtn);
 
         leftPanel.add(Box.createVerticalStrut(18));
-        leftPanel.add(Theme.createSectionLabel("Dispatch & Rollback Controls"));
+        leftPanel.add(leftAlign(Theme.createSectionLabel("Dispatch & Undo Controls")));
+        leftPanel.add(Box.createVerticalStrut(4));
+        leftPanel.add(leftAlign(Theme.createTagLabel("Uses: Min-Heap Extract + Stack (LIFO)")));
         leftPanel.add(Box.createVerticalStrut(8));
 
         JButton dispatchBtn = Theme.createButton("Dispatch Next (Min-Heap)", Theme.SUCCESS);
-        dispatchBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        dispatchBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        dispatchBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         dispatchBtn.addActionListener(e -> handleDispatchNext());
         leftPanel.add(dispatchBtn);
         leftPanel.add(Box.createVerticalStrut(8));
 
         JButton undoBtn = Theme.createButton("Undo Last Action (Stack Pop)", Theme.WARNING);
-        undoBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        undoBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        undoBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         undoBtn.addActionListener(e -> handleUndo());
         leftPanel.add(undoBtn);
         leftPanel.add(Box.createVerticalStrut(8));
 
         JButton cancelBtn = Theme.createButton("Cancel Selected Parcel", Theme.DANGER);
-        cancelBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        cancelBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        cancelBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         cancelBtn.addActionListener(e -> handleCancelSelected());
         leftPanel.add(cancelBtn);
         leftPanel.add(Box.createVerticalGlue());
@@ -137,9 +149,23 @@ public class DispatchPanel extends JPanel {
         JPanel rightCard = Theme.createCard();
         rightCard.setLayout(new BorderLayout(10, 10));
 
-        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        JPanel topRightHeader = new JPanel(new BorderLayout(0, 8));
+        topRightHeader.setOpaque(false);
+
+        JPanel titleTagRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        titleTagRow.setOpaque(false);
+        titleTagRow.add(Theme.createSectionLabel("Parcel Manifest"));
+        titleTagRow.add(Theme.createTagLabel("Search: HashMap O(1) / Binary Search O(log n)"));
+        titleTagRow.add(Theme.createTagLabel("Sort: Merge Sort / Quick Sort O(n log n)"));
+        topRightHeader.add(titleTagRow, BorderLayout.NORTH);
+
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
         toolbar.setOpaque(false);
-        toolbar.add(new JLabel("Search ID:"));
+        Theme.styleField(searchField);
+        Theme.styleCombo(sortAlgoCombo);
+        Theme.styleCombo(sortCriteriaCombo);
+
+        toolbar.add(new JLabel("Tracking ID:"));
         toolbar.add(searchField);
 
         JButton hashBtn = Theme.createButton("Hash O(1)", Theme.PURPLE);
@@ -150,7 +176,7 @@ public class DispatchPanel extends JPanel {
         binBtn.addActionListener(e -> handleBinarySearch());
         toolbar.add(binBtn);
 
-        toolbar.add(Box.createHorizontalStrut(10));
+        toolbar.add(Box.createHorizontalStrut(8));
         toolbar.add(sortAlgoCombo);
         toolbar.add(sortCriteriaCombo);
 
@@ -158,11 +184,12 @@ public class DispatchPanel extends JPanel {
         sortBtn.addActionListener(e -> handleSort());
         toolbar.add(sortBtn);
 
-        JButton resetBtn = Theme.createButton("Reset", new Color(100, 116, 139));
+        JButton resetBtn = Theme.createButton("Reset", Theme.SLATE);
         resetBtn.addActionListener(e -> refreshData());
         toolbar.add(resetBtn);
 
-        rightCard.add(toolbar, BorderLayout.NORTH);
+        topRightHeader.add(toolbar, BorderLayout.CENTER);
+        rightCard.add(topRightHeader, BorderLayout.NORTH);
 
         String[] cols = {"Tracking ID", "Recipient", "Zone", "Weight (kg)", "Distance (km)", "Priority", "Deadline", "Status"};
         tableModel = new DefaultTableModel(cols, 0) {
@@ -176,13 +203,13 @@ public class DispatchPanel extends JPanel {
         table.getColumnModel().getColumn(5).setCellRenderer(new BadgeRenderer());
         table.getColumnModel().getColumn(7).setCellRenderer(new BadgeRenderer());
 
-        rightCard.add(new JScrollPane(table), BorderLayout.CENTER);
+        rightCard.add(Theme.wrapTable(table), BorderLayout.CENTER);
 
         metricsBanner.setFont(Theme.FONT_BOLD);
         metricsBanner.setForeground(Theme.PRIMARY_DARK);
         metricsBanner.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(191, 219, 254), 1, true),
-                BorderFactory.createEmptyBorder(8, 12, 8, 12)
+                BorderFactory.createEmptyBorder(9, 12, 9, 12)
         ));
         metricsBanner.setOpaque(true);
         metricsBanner.setBackground(new Color(239, 246, 255));
@@ -193,23 +220,35 @@ public class DispatchPanel extends JPanel {
         refreshData();
     }
 
-    private JPanel buildKpiCard(String title, JLabel valueLabel, Color accent) {
+    private Component leftAlign(Component c) {
+        if (c instanceof javax.swing.JComponent jc) {
+            jc.setAlignmentX(Component.LEFT_ALIGNMENT);
+        }
+        return c;
+    }
+
+    private JPanel buildKpiCard(String title, String dsHint, JLabel valueLabel, Color accent) {
         JPanel card = Theme.createCard();
-        card.setLayout(new BorderLayout(4, 4));
+        card.setLayout(new BorderLayout(4, 2));
         JLabel t = new JLabel(title);
         t.setFont(Theme.FONT_SMALL);
         t.setForeground(Theme.TEXT_MUTED);
         valueLabel.setFont(Theme.FONT_TITLE);
         valueLabel.setForeground(accent);
+        JLabel ds = new JLabel(dsHint);
+        ds.setFont(Theme.FONT_TAG);
+        ds.setForeground(Theme.TEXT_MUTED);
         card.add(t, BorderLayout.NORTH);
         card.add(valueLabel, BorderLayout.CENTER);
+        card.add(ds, BorderLayout.SOUTH);
         return card;
     }
 
     private JPanel labeledField(String label, Component field) {
         JPanel p = new JPanel(new BorderLayout(0, 3));
         p.setOpaque(false);
-        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
         JLabel l = new JLabel(label);
         l.setFont(Theme.FONT_SMALL);
         l.setForeground(Theme.TEXT_MUTED);
@@ -315,8 +354,7 @@ public class DispatchPanel extends JPanel {
 
     public void refreshData() {
         manager.refreshDistancesFromHub();
-        displayedParcels = manager.getAllParcels();
-        populateTable(displayedParcels);
+        populateTable(manager.getAllParcels());
 
         kpiQueuedVal.setText(String.valueOf(manager.getActiveQueuedParcels().size()));
         Parcel next = manager.getPriorityQueue().peek();
@@ -350,6 +388,7 @@ public class DispatchPanel extends JPanel {
             lbl.setFont(Theme.FONT_BOLD);
             String txt = String.valueOf(value);
             if (!isSelected) {
+                lbl.setBackground(row % 2 == 0 ? Color.WHITE : Theme.BG_SUBTLE);
                 switch (txt) {
                     case "Express", "Cancelled" -> lbl.setForeground(Theme.DANGER);
                     case "Perishable" -> lbl.setForeground(Theme.WARNING);

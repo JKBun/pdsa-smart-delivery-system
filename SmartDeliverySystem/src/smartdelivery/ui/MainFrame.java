@@ -2,15 +2,21 @@ package smartdelivery.ui;
 
 import smartdelivery.service.DeliveryManager;
 
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JTabbedPane;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.FlowLayout;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Main application window for Smart Last-Mile Delivery & Dispatch Management System.
+ * Main application window with modern segmented top navigation.
  */
 public class MainFrame extends JFrame {
 
@@ -19,47 +25,85 @@ public class MainFrame extends JFrame {
     private final RouteMapPanel routeMapPanel;
     private final AnalyticsPanel analyticsPanel;
 
+    private final CardLayout cardLayout = new CardLayout();
+    private final JPanel contentPanel = new JPanel(cardLayout);
+    private final List<JButton> navButtons = new ArrayList<>();
+
     public MainFrame() {
         setTitle("Smart Last-Mile Delivery & Dispatch Management System — PDSA-I");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1280, 780);
-        setMinimumSize(new java.awt.Dimension(1060, 680));
+        setSize(1340, 820);
+        setMinimumSize(new java.awt.Dimension(1120, 700));
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        // Top Header Bar
-        JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(Theme.BG_HEADER);
-        Theme.setPadding(header, 14, 20, 14, 20);
+        // Top Header + Segmented Navigation
+        JPanel topBar = new JPanel(new BorderLayout());
+        topBar.setBackground(Theme.BG_HEADER);
+        Theme.setPadding(topBar, 14, 22, 14, 22);
 
-        JLabel title = new JLabel("Smart Last-Mile Delivery & Dispatch Management System");
+        JLabel title = new JLabel("Smart Last-Mile Delivery & Dispatch");
         title.setFont(Theme.FONT_TITLE);
         title.setForeground(Color.WHITE);
 
-        JLabel subtitle = new JLabel("NIBM HDSE | PDSA-I | 7+ Custom Algorithms (Dijkstra, BFS, Multi-Stop, Merge/Quick Sort, Binary Search, Min-Heap, Stack, HashMap)");
+        JLabel subtitle = new JLabel("NIBM HDSE • PDSA-I • Graph, Min-Heap, Queue, Stack, HashMap, LinkedList, Sorting & Searching");
         subtitle.setFont(Theme.FONT_SMALL);
         subtitle.setForeground(new Color(148, 163, 184));
 
-        JPanel titleBox = new JPanel(new BorderLayout(0, 2));
+        JPanel titleBox = new JPanel(new BorderLayout(0, 3));
         titleBox.setOpaque(false);
         titleBox.add(title, BorderLayout.NORTH);
         titleBox.add(subtitle, BorderLayout.SOUTH);
-        header.add(titleBox, BorderLayout.WEST);
+        topBar.add(titleBox, BorderLayout.WEST);
 
-        add(header, BorderLayout.NORTH);
+        JPanel navBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
+        navBar.setOpaque(false);
+        navBar.add(createNavButton("1. Dispatch & Queue", "DISPATCH", true));
+        navBar.add(createNavButton("2. Route Map & Detours", "MAP", false));
+        navBar.add(createNavButton("3. Features & Complexity", "ANALYTICS", false));
+        topBar.add(navBar, BorderLayout.EAST);
 
-        // Tabs
+        add(topBar, BorderLayout.NORTH);
+
+        // Content Cards
         analyticsPanel = new AnalyticsPanel(manager);
         dispatchPanel = new DispatchPanel(manager, this::refreshAll, analyticsPanel::refreshData);
         routeMapPanel = new RouteMapPanel(manager, this::refreshAll);
 
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(Theme.FONT_BOLD);
-        tabs.addTab("  1. Parcel Intake & Priority Dispatch  ", dispatchPanel);
-        tabs.addTab("  2. Route Map & Multi-Stop Optimizer  ", routeMapPanel);
-        tabs.addTab("  3. History & Complexity Analyzer  ", analyticsPanel);
+        contentPanel.add(dispatchPanel, "DISPATCH");
+        contentPanel.add(routeMapPanel, "MAP");
+        contentPanel.add(analyticsPanel, "ANALYTICS");
+        add(contentPanel, BorderLayout.CENTER);
+    }
 
-        add(tabs, BorderLayout.CENTER);
+    private JButton createNavButton(String label, String cardKey, boolean active) {
+        JButton btn = new JButton(label);
+        btn.setFont(Theme.FONT_BOLD);
+        btn.setFocusPainted(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        styleNavButton(btn, active);
+        navButtons.add(btn);
+
+        btn.addActionListener(e -> {
+            cardLayout.show(contentPanel, cardKey);
+            for (JButton b : navButtons) {
+                styleNavButton(b, b == btn);
+            }
+        });
+        return btn;
+    }
+
+    private void styleNavButton(JButton btn, boolean active) {
+        btn.setOpaque(true);
+        btn.setBorderPainted(false);
+        if (active) {
+            btn.setBackground(Theme.PRIMARY);
+            btn.setForeground(Color.WHITE);
+        } else {
+            btn.setBackground(new Color(30, 41, 59));
+            btn.setForeground(new Color(203, 213, 225));
+        }
     }
 
     private void refreshAll() {
