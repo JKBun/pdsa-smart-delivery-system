@@ -4,6 +4,7 @@ import smartdelivery.algo.AlgorithmMetrics;
 import smartdelivery.model.Parcel;
 import smartdelivery.service.DeliveryManager;
 
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
@@ -14,7 +15,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 
 /**
- * Tab 3: Clear Feature -> Data Structure -> Algorithm -> Complexity mapping,
+ * Tab 3: Feature -> Data Structure -> Algorithm -> Complexity mapping,
  * Delivery/Cancellation History (CustomLinkedList), and Live Execution Log.
  */
 public class AnalyticsPanel extends JPanel {
@@ -25,18 +26,41 @@ public class AnalyticsPanel extends JPanel {
 
     public AnalyticsPanel(DeliveryManager manager) {
         this.manager = manager;
-        setLayout(new BorderLayout(14, 14));
+        setLayout(new BorderLayout(16, 14));
         setBackground(Theme.BG_APP);
-        Theme.setPadding(this, 16, 16, 16, 16);
+        Theme.setPadding(this, 18, 20, 18, 20);
 
-        // Top Card: Feature -> Data Structure -> Algorithm -> Complexity Map
+        // Top Page Header
+        JPanel topHeader = new JPanel(new BorderLayout());
+        topHeader.setOpaque(false);
+        JPanel titleStack = new JPanel(new BorderLayout(0, 2));
+        titleStack.setOpaque(false);
+        JLabel pageTitle = new JLabel("Features, History & Complexity");
+        pageTitle.setFont(Theme.FONT_TITLE);
+        pageTitle.setForeground(Theme.TEXT_DARK);
+        JLabel pageSub = new JLabel("Live Big-O analysis, Linked List history, and Feature-to-Algorithm mapping");
+        pageSub.setFont(Theme.FONT_SMALL);
+        pageSub.setForeground(Theme.TEXT_MUTED);
+        titleStack.add(pageTitle, BorderLayout.NORTH);
+        titleStack.add(pageSub, BorderLayout.SOUTH);
+        topHeader.add(titleStack, BorderLayout.WEST);
+
+        JPanel badgeRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+        badgeRow.setOpaque(false);
+        badgeRow.add(Theme.createTagLabel("6 Data Structures", Theme.PRIMARY_SOFT, Theme.PRIMARY_DARK));
+        badgeRow.add(Theme.createTagLabel("7+ Algorithms", Theme.ACCENT_INDIGO_SOFT, Theme.ACCENT_INDIGO));
+        topHeader.add(badgeRow, BorderLayout.EAST);
+
+        // Center Content Stack
+        JPanel body = new JPanel(new BorderLayout(14, 14));
+        body.setOpaque(false);
+
         JPanel refCard = Theme.createCard();
-        refCard.setLayout(new BorderLayout(0, 8));
-
+        refCard.setLayout(new BorderLayout(0, 10));
         JPanel refHeader = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         refHeader.setOpaque(false);
         refHeader.add(Theme.createSectionLabel("Feature-to-Data Structure & Algorithm Map"));
-        refHeader.add(Theme.createTagLabel("7+ Custom Algorithms & 6 Data Structures"));
+        refHeader.add(Theme.createTagLabel("Viva Reference", Theme.SUCCESS_SOFT, Theme.SUCCESS));
         refCard.add(refHeader, BorderLayout.NORTH);
 
         String[] refCols = {
@@ -62,15 +86,15 @@ public class AnalyticsPanel extends JPanel {
         JScrollPane refScroll = Theme.wrapTable(refTable);
         refScroll.setPreferredSize(new Dimension(0, 310));
         refCard.add(refScroll, BorderLayout.CENTER);
-        add(refCard, BorderLayout.NORTH);
+        body.add(refCard, BorderLayout.NORTH);
 
-        // Bottom Split: Delivery History (LinkedList) & Live Benchmark Log
+        // Bottom Split
         JPanel histCard = Theme.createCard();
         histCard.setLayout(new BorderLayout(0, 8));
         JPanel histHeader = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         histHeader.setOpaque(false);
         histHeader.add(Theme.createSectionLabel("Dispatch & Cancel History"));
-        histHeader.add(Theme.createTagLabel("CustomLinkedList"));
+        histHeader.add(Theme.createTagLabel("CustomLinkedList", Theme.WARNING_SOFT, Theme.WARNING));
         histCard.add(histHeader, BorderLayout.NORTH);
 
         historyModel = new DefaultTableModel(new String[]{"Tracking ID", "Recipient", "Zone", "Priority", "Status"}, 0) {
@@ -85,7 +109,7 @@ public class AnalyticsPanel extends JPanel {
         JPanel logHeader = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         logHeader.setOpaque(false);
         logHeader.add(Theme.createSectionLabel("Live Algorithm Execution Log"));
-        logHeader.add(Theme.createTagLabel("Real-Time Steps & µs"));
+        logHeader.add(Theme.createTagLabel("Real-Time Steps & µs", Theme.PRIMARY_SOFT, Theme.PRIMARY_DARK));
         logCard.add(logHeader, BorderLayout.NORTH);
 
         logModel = new DefaultTableModel(new String[]{"Algorithm", "Time Complexity", "Steps", "Duration", "Summary"}, 0) {
@@ -97,10 +121,13 @@ public class AnalyticsPanel extends JPanel {
 
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, histCard, logCard);
         split.setResizeWeight(0.40);
-        split.setDividerSize(10);
+        split.setDividerSize(12);
         split.setBorder(null);
         split.setOpaque(false);
-        add(split, BorderLayout.CENTER);
+        body.add(split, BorderLayout.CENTER);
+
+        add(topHeader, BorderLayout.NORTH);
+        add(body, BorderLayout.CENTER);
 
         refreshData();
     }

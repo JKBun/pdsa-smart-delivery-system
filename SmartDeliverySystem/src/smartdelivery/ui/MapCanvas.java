@@ -153,8 +153,8 @@ public class MapCanvas extends JPanel {
             boolean isInPath = highlightedPath.contains(node.getId());
 
             int r = isHub ? 20 : 16;
-            Color fill = isHub ? Theme.PURPLE : (isStop ? Theme.SUCCESS : (isInPath ? Theme.PRIMARY : Color.WHITE));
-            Color border = isHub ? Theme.PURPLE : (isStop ? Theme.SUCCESS : Theme.PRIMARY);
+            Color fill = isHub ? Theme.ACCENT_INDIGO : (isStop ? Theme.SUCCESS : (isInPath ? Theme.PRIMARY : Color.WHITE));
+            Color border = isHub ? Theme.ACCENT_INDIGO : (isStop ? Theme.SUCCESS : Theme.PRIMARY);
 
             g2.setColor(new Color(0, 0, 0, 25));
             g2.fillOval(p.x - r + 2, p.y - r + 3, r * 2, r * 2);

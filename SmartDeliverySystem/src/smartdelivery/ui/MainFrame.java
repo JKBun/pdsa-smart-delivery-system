@@ -1,22 +1,30 @@
 package smartdelivery.ui;
 
 import smartdelivery.service.DeliveryManager;
+import smartdelivery.ui.Theme.RoundedPanel;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
-import java.awt.FlowLayout;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Main application window with modern segmented top navigation.
+ * Main application window with a modern left vertical navigation rail.
  */
 public class MainFrame extends JFrame {
 
@@ -27,82 +35,140 @@ public class MainFrame extends JFrame {
 
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel contentPanel = new JPanel(cardLayout);
-    private final List<JButton> navButtons = new ArrayList<>();
+    private final List<NavItem> navItems = new ArrayList<>();
 
     public MainFrame() {
-        setTitle("Smart Last-Mile Delivery & Dispatch Management System — PDSA-I");
+        setTitle("SwiftRoute — Smart Last-Mile Delivery & Dispatch");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1340, 820);
-        setMinimumSize(new java.awt.Dimension(1120, 700));
+        setSize(1360, 840);
+        setMinimumSize(new Dimension(1140, 720));
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        // Top Header + Segmented Navigation
-        JPanel topBar = new JPanel(new BorderLayout());
-        topBar.setBackground(Theme.BG_HEADER);
-        Theme.setPadding(topBar, 14, 22, 14, 22);
+        // Left Vertical Sidebar
+        JPanel sidebar = new JPanel();
+        sidebar.setBackground(Theme.BG_SIDEBAR);
+        sidebar.setPreferredSize(new Dimension(245, 0));
+        sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+        Theme.setPadding(sidebar, 22, 16, 20, 16);
 
-        JLabel title = new JLabel("Smart Last-Mile Delivery & Dispatch");
-        title.setFont(Theme.FONT_TITLE);
-        title.setForeground(Color.WHITE);
+        // Brand Header
+        RoundedPanel brandBadge = new RoundedPanel(14, Theme.PRIMARY, null);
+        brandBadge.setLayout(new BorderLayout());
+        brandBadge.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
+        brandBadge.setAlignmentX(Component.LEFT_ALIGNMENT);
+        Theme.setPadding(brandBadge, 12, 14, 12, 14);
 
-        JLabel subtitle = new JLabel("NIBM HDSE • PDSA-I • Graph, Min-Heap, Queue, Stack, HashMap, LinkedList, Sorting & Searching");
-        subtitle.setFont(Theme.FONT_SMALL);
-        subtitle.setForeground(new Color(148, 163, 184));
+        JLabel brandTitle = new JLabel("SwiftRoute");
+        brandTitle.setFont(Theme.FONT_TITLE);
+        brandTitle.setForeground(Color.WHITE);
+        JLabel brandSub = new JLabel("Colombo Hub • PDSA-I");
+        brandSub.setFont(Theme.FONT_SMALL);
+        brandSub.setForeground(Theme.PRIMARY_SOFT);
+        brandBadge.add(brandTitle, BorderLayout.NORTH);
+        brandBadge.add(brandSub, BorderLayout.SOUTH);
 
-        JPanel titleBox = new JPanel(new BorderLayout(0, 3));
-        titleBox.setOpaque(false);
-        titleBox.add(title, BorderLayout.NORTH);
-        titleBox.add(subtitle, BorderLayout.SOUTH);
-        topBar.add(titleBox, BorderLayout.WEST);
+        sidebar.add(brandBadge);
+        sidebar.add(Box.createVerticalStrut(26));
 
-        JPanel navBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
-        navBar.setOpaque(false);
-        navBar.add(createNavButton("1. Dispatch & Queue", "DISPATCH", true));
-        navBar.add(createNavButton("2. Route Map & Detours", "MAP", false));
-        navBar.add(createNavButton("3. Features & Complexity", "ANALYTICS", false));
-        topBar.add(navBar, BorderLayout.EAST);
+        JLabel navLabel = new JLabel("WORKSPACE");
+        navLabel.setFont(Theme.FONT_TAG);
+        navLabel.setForeground(Theme.TEXT_MUTED);
+        navLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        Theme.setPadding(navLabel, 0, 8, 6, 0);
+        sidebar.add(navLabel);
 
-        add(topBar, BorderLayout.NORTH);
+        sidebar.add(createNavButton("Dispatch & Queue", "DISPATCH", true));
+        sidebar.add(Box.createVerticalStrut(6));
+        sidebar.add(createNavButton("Route Map & Detours", "MAP", false));
+        sidebar.add(Box.createVerticalStrut(6));
+        sidebar.add(createNavButton("Features & Complexity", "ANALYTICS", false));
 
-        // Content Cards
+        sidebar.add(Box.createVerticalGlue());
+
+        // Bottom Hub Info Card
+        RoundedPanel infoCard = new RoundedPanel(14, Theme.BG_SIDEBAR_HOVER, null);
+        infoCard.setLayout(new BoxLayout(infoCard, BoxLayout.Y_AXIS));
+        infoCard.setAlignmentX(Component.LEFT_ALIGNMENT);
+        infoCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 108));
+        Theme.setPadding(infoCard, 12, 14, 12, 14);
+
+        JLabel infoTitle = new JLabel("Active Structures");
+        infoTitle.setFont(Theme.FONT_TAG);
+        infoTitle.setForeground(Theme.PRIMARY_SOFT);
+        JLabel infoBody = new JLabel("<html>Graph · Min-Heap · Stack<br>Queue · HashMap · LinkedList<br>7+ Custom Algorithms</html>");
+        infoBody.setFont(Theme.FONT_SMALL);
+        infoBody.setForeground(new Color(161, 161, 170));
+        infoCard.add(infoTitle);
+        infoCard.add(Box.createVerticalStrut(4));
+        infoCard.add(infoBody);
+        sidebar.add(infoCard);
+
+        add(sidebar, BorderLayout.WEST);
+
+        // Content Area
         analyticsPanel = new AnalyticsPanel(manager);
         dispatchPanel = new DispatchPanel(manager, this::refreshAll, analyticsPanel::refreshData);
         routeMapPanel = new RouteMapPanel(manager, this::refreshAll);
 
+        contentPanel.setBackground(Theme.BG_APP);
         contentPanel.add(dispatchPanel, "DISPATCH");
         contentPanel.add(routeMapPanel, "MAP");
         contentPanel.add(analyticsPanel, "ANALYTICS");
         add(contentPanel, BorderLayout.CENTER);
     }
 
-    private JButton createNavButton(String label, String cardKey, boolean active) {
-        JButton btn = new JButton(label);
-        btn.setFont(Theme.FONT_BOLD);
-        btn.setFocusPainted(false);
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
-        styleNavButton(btn, active);
-        navButtons.add(btn);
-
+    private NavItem createNavButton(String label, String cardKey, boolean active) {
+        NavItem btn = new NavItem(label, active);
+        navItems.add(btn);
         btn.addActionListener(e -> {
             cardLayout.show(contentPanel, cardKey);
-            for (JButton b : navButtons) {
-                styleNavButton(b, b == btn);
+            for (NavItem item : navItems) {
+                item.setActive(item == btn);
             }
         });
         return btn;
     }
 
-    private void styleNavButton(JButton btn, boolean active) {
-        btn.setOpaque(true);
-        btn.setBorderPainted(false);
-        if (active) {
-            btn.setBackground(Theme.PRIMARY);
-            btn.setForeground(Color.WHITE);
-        } else {
-            btn.setBackground(new Color(30, 41, 59));
-            btn.setForeground(new Color(203, 213, 225));
+    private static class NavItem extends JButton {
+        private boolean active;
+
+        NavItem(String text, boolean active) {
+            super(text);
+            this.active = active;
+            setFont(Theme.FONT_BOLD);
+            setHorizontalAlignment(SwingConstants.LEFT);
+            setFocusPainted(false);
+            setBorderPainted(false);
+            setContentAreaFilled(false);
+            setOpaque(false);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setAlignmentX(Component.LEFT_ALIGNMENT);
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+            setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+            updateColors();
+        }
+
+        void setActive(boolean active) {
+            this.active = active;
+            updateColors();
+            repaint();
+        }
+
+        private void updateColors() {
+            setForeground(active ? Color.WHITE : new Color(161, 161, 170));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            if (active) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(Theme.PRIMARY);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                g2.dispose();
+            }
+            super.paintComponent(g);
         }
     }
 
