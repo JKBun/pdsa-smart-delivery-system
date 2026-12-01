@@ -4,14 +4,13 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 
 /**
- * Custom doubly linked list implementation for storing delivery history and dynamic collections.
+ * Custom singly Linked List implementation for storing delivery history and logs.
  * Time Complexity: addFirst/addLast O(1), remove O(n), get O(n).
  */
 public class CustomLinkedList<T> implements Iterable<T> {
 
     private static class Node<E> {
         E data;
-        Node<E> prev;
         Node<E> next;
 
         Node(E data) {
@@ -25,12 +24,10 @@ public class CustomLinkedList<T> implements Iterable<T> {
 
     public void addFirst(T item) {
         Node<T> node = new Node<>(item);
-        if (head == null) {
-            head = tail = node;
-        } else {
-            node.next = head;
-            head.prev = node;
-            head = node;
+        node.next = head;
+        head = node;
+        if (tail == null) {
+            tail = node;
         }
         size++;
     }
@@ -41,25 +38,28 @@ public class CustomLinkedList<T> implements Iterable<T> {
             head = tail = node;
         } else {
             tail.next = node;
-            node.prev = tail;
             tail = node;
         }
         size++;
     }
 
     public boolean remove(T item) {
+        Node<T> prev = null;
         Node<T> curr = head;
         while (curr != null) {
             if ((item == null && curr.data == null) || (item != null && item.equals(curr.data))) {
-                if (curr.prev != null) curr.prev.next = curr.next;
-                else head = curr.next;
-
-                if (curr.next != null) curr.next.prev = curr.prev;
-                else tail = curr.prev;
-
+                if (prev == null) {
+                    head = curr.next;
+                } else {
+                    prev.next = curr.next;
+                }
+                if (curr == tail) {
+                    tail = prev;
+                }
                 size--;
                 return true;
             }
+            prev = curr;
             curr = curr.next;
         }
         return false;
