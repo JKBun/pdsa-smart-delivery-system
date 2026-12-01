@@ -1,0 +1,14 @@
+# Java / NetBeans build outputs
+build/
+dist/
+*.class
+*.jar
+nbproject/private/
+
+# Office temp files
+~$*.docx
+~$*.xlsx
+
+# OS files
+.DS_Store
+Thumbs.db
